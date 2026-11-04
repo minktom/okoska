@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Okoska">
+<title>Okoska</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:rgba(0,0,0,0);}
+html,body{margin:0;padding:0;}
+body{background:#fdf6ec;color:#2d3550;font-family:-apple-system,"Helvetica Neue",Helvetica,Arial,sans-serif;-webkit-user-select:none;user-select:none;-webkit-text-size-adjust:100%;-webkit-touch-callout:none;}
+button{font-family:inherit;-webkit-appearance:none;border:0;margin:0;cursor:pointer;touch-action:manipulation;color:#2d3550;}
+#app{max-width:820px;margin:0 auto;padding:16px 16px 40px;}
+.row{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;}
+.top{margin-bottom:14px;}
+.top h1{-webkit-flex:1;flex:1;margin:0 8px;font-size:28px;text-align:center;}
+.back,.spacer{width:120px;}
+.back{background:#fff;border-radius:999px;padding:12px 16px;font-size:20px;font-weight:bold;box-shadow:0 2px 0 #e6dccb;text-align:left;}
+.stars{min-width:120px;text-align:right;font-size:22px;font-weight:bold;}
+.hello{text-align:center;font-size:22px;margin:4px 0 18px;color:#6b7390;}
+.tiles{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;margin:0 -8px;}
+.tile{width:50%;padding:8px;}
+.tile button{display:block;width:100%;border-radius:28px;padding:30px 12px 24px;color:#fff;text-align:center;box-shadow:0 6px 0 rgba(0,0,0,.15);}
+.tile .ic{display:block;font-size:64px;line-height:1.1;}
+.tile .nm{display:block;font-size:34px;font-weight:bold;margin-top:8px;}
+.tile .st{display:block;font-size:17px;opacity:.9;margin-top:6px;}
+.mode{display:block;width:100%;text-align:left;background:#fff;border-radius:20px;padding:18px 22px;margin:0 0 12px;box-shadow:0 3px 0 #e6dccb;border-left:12px solid #ccc;}
+.mode b{display:block;font-size:26px;}
+.mode span{display:block;font-size:18px;color:#6b7390;margin-top:4px;}
+.progress{display:-webkit-flex;display:flex;margin:0 0 12px;}
+.seg{-webkit-flex:1;flex:1;height:12px;border-radius:6px;background:#e9e1d3;margin:0 3px;}
+.seg.cur{background:#ffd166;}
+.seg.ok{background:#2e9e45;}
+.seg.bad{background:#e76f51;}
+.card{background:#fff;border-radius:28px;padding:24px 20px;box-shadow:0 4px 0 #e6dccb;text-align:center;}
+.passage,.story{text-align:left;background:#fff8e1;border-radius:18px;padding:16px 20px;font-size:23px;line-height:1.55;margin-bottom:10px;}
+.passage h3{margin:0 0 6px;font-size:25px;}
+.passage p{margin:0;}
+.story{font-size:26px;}
+.speak{background:#eef3ff;color:#3a5bd9;border-radius:999px;padding:10px 18px;font-size:19px;font-weight:bold;margin:4px 0 10px;}
+.prompt{margin:6px 0 14px;}
+.q{font-size:26px;font-weight:bold;margin:6px 0;}
+.eq{font-size:54px;font-weight:bold;margin:10px 0;white-space:nowrap;}
+.seq{font-size:44px;font-weight:bold;margin:10px 0;}
+.pattern{font-size:46px;margin:10px 0;line-height:1.3;}
+.word{font-size:58px;font-weight:bold;margin:10px 0;}
+.sentence{font-size:30px;line-height:1.5;margin:10px 0;}
+.blank{display:inline-block;min-width:1.6em;padding:0 .15em;border-bottom:5px dashed #c9bfae;color:#c9bfae;text-align:center;}
+.blank.filled{color:#2d3550;}
+.blank.right{color:#2e9e45;border-color:#2e9e45;}
+.blank.wrong{color:#d64545;border-color:#d64545;}
+.display{display:inline-block;min-width:140px;font-size:48px;font-weight:bold;margin:0 0 14px;}
+.choices{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;-webkit-justify-content:center;justify-content:center;margin:0 -6px;}
+.choice{-webkit-flex:1 1 40%;flex:1 1 40%;margin:6px;min-height:76px;font-size:27px;font-weight:bold;background:#fff;border:4px solid #e3dccf;border-radius:20px;padding:12px;}
+.choices.big .choice{-webkit-flex:1 1 18%;flex:1 1 18%;font-size:40px;}
+.choice.ok{background:#d9f7dc;border-color:#2e9e45;}
+.choice.bad{background:#ffe0da;border-color:#d64545;}
+.keypad{width:330px;max-width:100%;margin:0 auto;}
+.keypad button{width:30%;margin:1.5%;height:72px;font-size:34px;font-weight:bold;background:#f3eee5;border-radius:18px;}
+.clockwrap svg{width:250px;height:250px;}
+.ctrl{-webkit-justify-content:center;justify-content:center;margin:6px 0 10px;-webkit-flex-wrap:wrap;flex-wrap:wrap;}
+.grp{background:#f3eee5;border-radius:20px;padding:8px 10px;margin:4px 8px;font-size:20px;font-weight:bold;}
+.grp button{width:64px;height:60px;font-size:34px;font-weight:bold;background:#fff;border-radius:16px;margin:0 4px;}
+.btn{display:inline-block;color:#fff;font-size:24px;font-weight:bold;padding:14px 34px;border-radius:999px;margin:8px;box-shadow:0 4px 0 rgba(0,0,0,.15);}
+.btn.ghost{background:#f3eee5;color:#2d3550;}
+.feedback{display:none;margin-top:16px;padding:14px 16px;border-radius:18px;font-size:25px;font-weight:bold;}
+.feedback.good{display:block;background:#e3f8e6;color:#1f7a34;}
+.feedback.bad{display:block;background:#fff0ec;color:#b23a2a;}
+.ex{font-size:21px;font-weight:normal;margin-top:6px;color:#2d3550;}
+.end h2{font-size:40px;margin:6px 0;}
+.end .big{font-size:28px;margin:8px 0 4px;}
+.end .rowstars{font-size:38px;line-height:1.3;margin:10px 0;}
+.tile:last-child:nth-child(odd){width:100%;}
+.slots{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;-webkit-justify-content:center;justify-content:center;margin:6px 0 16px;}
+.slot{display:inline-block;min-width:110px;min-height:64px;margin:5px;border:3px dashed #c9bfae;border-radius:16px;font-size:24px;font-weight:bold;line-height:58px;padding:0 12px;color:#c9bfae;}
+.slot.full{border-style:solid;border-color:#2e9e45;background:#e3f8e6;color:#1f7a34;}
+.choices.order .choice{-webkit-flex:1 1 28%;flex:1 1 28%;}
+.coins{margin:10px 0;}
+.coin{display:inline-block;vertical-align:middle;width:74px;height:74px;border-radius:50%;background:#f2c94c;border:4px solid #c9a227;margin:5px;font-size:24px;font-weight:bold;line-height:1;padding-top:17px;color:#5a4500;text-align:center;}
+.coin small{display:block;font-size:13px;}
+.coin.c5{width:60px;height:60px;padding-top:11px;font-size:20px;}
+.coin.c100{border-color:#9aa0a6;}
+.pad{height:340px;border-radius:32px;color:#fff;font-size:44px;font-weight:bold;display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-justify-content:center;justify-content:center;text-align:center;line-height:1.25;box-shadow:0 6px 0 rgba(0,0,0,.15);}
+.pad small{font-size:22px;font-weight:normal;}
+.dot{width:200px;height:200px;border-radius:50%;}
+.bigic{font-size:110px;}
+.chips{text-align:center;margin-top:14px;}
+.chip{display:inline-block;background:#fff;border-radius:999px;padding:8px 16px;margin:4px;font-size:22px;font-weight:bold;box-shadow:0 2px 0 #e6dccb;}
+.status{text-align:center;font-size:28px;font-weight:bold;margin:8px 0 14px;min-height:36px;}
+.simon{width:360px;max-width:100%;margin:0 auto;}
+.simon button{width:46%;margin:2%;height:150px;border-radius:28px;opacity:.4;}
+.simon button.lit{opacity:1;}
+.grid16{width:420px;max-width:100%;margin:0 auto;}
+.grid16 button{width:23%;margin:1%;height:88px;font-size:38px;font-weight:bold;background:#fff;border-radius:18px;border:4px solid #e3dccf;}
+.grid16 button.done{background:#d9f7dc;border-color:#2e9e45;color:#8cc596;}
+.grid16 button.bad{background:#ffe0da;border-color:#d64545;}
+@media (max-width:600px){.eq{font-size:40px;}.tile .ic{font-size:48px;}.tile .nm{font-size:26px;}.back,.spacer{width:96px;}.stars{min-width:96px;}.word{font-size:44px;}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+(function(){
+'use strict';
+var app=document.getElementById('app');
+var session=0;
+
+/* ---------- segédfüggvények ---------- */
+function rnd(a,b){return a+Math.floor(Math.random()*(b-a+1));}
+function pick(a){return a[Math.floor(Math.random()*a.length)];}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function el(tag,cls,html){var e=document.createElement(tag);if(cls)e.className=cls;if(html!==undefined&&html!==null)e.innerHTML=html;return e;}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function tap(e,fn){e.addEventListener('click',fn,false);}
+function pad2(n){return (n<10?'0':'')+n;}
+function wrapH(h){return ((h-1)%12+12)%12+1;}
+
+/* ---------- mentés ---------- */
+var store={stars:0,stats:{},best:{}};
+try{var raw=window.localStorage.getItem('okoska');if(raw){var p=JSON.parse(raw);if(p&&typeof p.stars==='number'){store.stars=p.stars;store.stats=p.stats||{};store.best=p.best||{};}}}catch(e){}
+function save(){try{window.localStorage.setItem('okoska',JSON.stringify(store));}catch(e){}}
+
+/* ---------- felolvasás ---------- */
+var canSpeak=!!(window.speechSynthesis&&window.SpeechSynthesisUtterance);
+function speak(t){if(!canSpeak)return;try{window.speechSynthesis.cancel();var u=new window.SpeechSynthesisUtterance(t);u.lang='hu-HU';window.speechSynthesis.speak(u);}catch(e){}}
+
+/* ---------- időmérés, érintés, hang ---------- */
+var perf=window.performance;
+function now(){return (perf&&perf.now)?perf.now():Date.now();}
+var hasTouch=('ontouchstart' in window);
+/* touchstart: nincs 300 ms-os késés a régi iOS-en, pontos reakcióidő */
+function press(e,fn){if(hasTouch){e.addEventListener('touchstart',function(ev){ev.preventDefault();fn(ev);},false);}else{e.addEventListener('mousedown',fn,false);}}
+var actx=null;
+function audio(){if(actx)return actx;var C=window.AudioContext||window.webkitAudioContext;if(!C)return null;try{actx=new C();}catch(e){actx=null;}return actx;}
+function beep(f,d){var c=audio();if(!c)return;try{var o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.value=f;g.gain.value=0.15;o.connect(g);g.connect(c.destination);o.start(0);o.stop(c.currentTime+d);}catch(e){}}
+function az(w){return /^[aáeéiíoóöőuúüű]/i.test(w)?'az':'a';}
+function Az(w){return az(w)==='az'?'Az':'A';}
+function pickN(a,n){return shuffle(a).slice(0,n);}
+function sum(a){var s=0;for(var i=0;i<a.length;i++)s+=a[i];return s;}
+
+/* ---------- óra ---------- */
+function hand(deg,len,w,col){var a=deg*Math.PI/180;return '<line x1="100" y1="100" x2="'+(100+Math.sin(a)*len).toFixed(1)+'" y2="'+(100-Math.cos(a)*len).toFixed(1)+'" stroke="'+col+'" stroke-width="'+w+'" stroke-linecap="round"/>';}
+function clockSVG(h,m){
+  var s='<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><circle cx="100" cy="100" r="94" fill="#fff" stroke="#3b4a6b" stroke-width="6"/>';
+  for(var i=0;i<60;i++){var a=i*6*Math.PI/180,big=(i%5===0),r1=big?80:85;
+    s+='<line x1="'+(100+Math.sin(a)*r1).toFixed(1)+'" y1="'+(100-Math.cos(a)*r1).toFixed(1)+'" x2="'+(100+Math.sin(a)*89).toFixed(1)+'" y2="'+(100-Math.cos(a)*89).toFixed(1)+'" stroke="#3b4a6b" stroke-width="'+(big?3:1)+'"/>';}
+  for(var n=1;n<=12;n++){var b=n*30*Math.PI/180;
+    s+='<text x="'+(100+Math.sin(b)*65).toFixed(1)+'" y="'+(100-Math.cos(b)*65+7).toFixed(1)+'" text-anchor="middle" font-size="20" font-weight="bold" fill="#3b4a6b" font-family="Helvetica, Arial, sans-serif">'+n+'</text>';}
+  s+=hand(((h%12)+m/60)*30,46,9,'#e4572e');
+  s+=hand(m*6,72,5,'#3b4a6b');
+  s+='<circle cx="100" cy="100" r="7" fill="#3b4a6b"/></svg>';
+  return s;
+}
+function huTime(h,m){var n=wrapH(h+1);
+  if(m===0)return h+' óra';if(m===15)return 'negyed '+n;if(m===30)return 'fél '+n;if(m===45)return 'háromnegyed '+n;return h+':'+pad2(m);}
+function dig(h,m){return h+':'+pad2(m);}
+function quarterEx(m){
+  if(m===0)return 'A nagymutató a 12-n áll: egész óra.';
+  if(m===15)return 'A nagymutató a 3-on áll: negyed.';
+  if(m===30)return 'A nagymutató a 6-on áll: fél.';
+  return 'A nagymutató a 9-en áll: háromnegyed.';}
+
+/* ---------- kérdés-építők ---------- */
+var BL='<span class="blank">?</span>';
+function many(n,gen){var out=[],seen={},g=0;while(out.length<n&&g<400){g++;var q=gen();var k=q.key||q.prompt;if(seen[k])continue;seen[k]=1;out.push(q);}return out;}
+function numQ(html,ans,extra){var q={kind:'num',prompt:html,answer:ans,answerText:String(ans)};if(extra){for(var k in extra){if(extra.hasOwnProperty(k))q[k]=extra[k];}}return q;}
+function eq(s){return '<div class="eq">'+s+'</div>';}
+
+/* ---------- MATEK ---------- */
+function genAdd100(){var a=rnd(10,85),b=rnd(3,100-a);return numQ(eq(a+' + '+b+' = '+BL),a+b);}
+function genSub100(){var a=rnd(20,100),b=rnd(3,a-2);return numQ(eq(a+' − '+b+' = '+BL),a-b);}
+var WP=[
+ function(){var a=rnd(8,40),b=rnd(3,20);return ['Annának '+a+' matricája van. Kapott még '+b+' matricát. Hány matricája van most?',a+b];},
+ function(){var a=rnd(10,30),b=rnd(2,a-3);return ['A fán '+a+' alma volt. Leesett '+b+' alma. Hány alma maradt a fán?',a-b];},
+ function(){var a=rnd(5,40),b=rnd(5,40);return ['Egy dobozban '+a+' piros és '+b+' kék golyó van. Hány golyó van összesen?',a+b];},
+ function(){var a=rnd(30,100),b=rnd(5,a-5);return ['Bencének '+a+' forintja volt. Vett egy '+b+' forintos radírt. Hány forintja maradt?',a-b];},
+ function(){var a=rnd(2,5),b=pick([2,3,4,5,10]);return ['Van '+a+' kosár. Mindegyikben '+b+' alma van. Hány alma van összesen?',a*b];},
+ function(){var a=rnd(5,30),b=rnd(2,15);return ['A buszon '+a+' utas ült. A megállóban felszállt még '+b+' utas. Hányan vannak most a buszon?',a+b];},
+ function(){var a=rnd(10,30),b=rnd(2,a-2);return ['Lilinek '+a+' szem cukorkája volt. Odaadott '+b+' szemet a testvérének. Hány szem cukorkája maradt?',a-b];},
+ function(){var a=rnd(2,5);return ['Egy autónak 4 kereke van. Hány kereke van összesen '+a+' autónak?',a*4];}
+];
+var MATH=[
+ {name:'Összeadás 20-ig',sub:'Pl. 8 + 7',make:function(){return many(10,function(){var a=rnd(2,18),b=rnd(1,20-a);return numQ(eq(a+' + '+b+' = '+BL),a+b);});}},
+ {name:'Összeadás 100-ig',sub:'Pl. 36 + 25',make:function(){return many(10,genAdd100);}},
+ {name:'Kivonás 100-ig',sub:'Pl. 72 − 18',make:function(){return many(10,genSub100);}},
+ {name:'Vegyes',sub:'Összeadás és kivonás felváltva',make:function(){return many(10,function(){return Math.random()<0.5?genAdd100():genSub100();});}},
+ {name:'Hiányzó szám',sub:'Pl. 25 + ? = 40',make:function(){return many(10,function(){
+   var t=rnd(1,3),a,x,c,ex;
+   if(t===1){a=rnd(5,80);x=rnd(2,100-a);c=a+x;ex=a+' + '+BL+' = '+c;}
+   else if(t===2){a=rnd(5,80);x=rnd(2,100-a);c=a+x;ex=BL+' + '+a+' = '+c;}
+   else{a=rnd(20,100);x=rnd(2,a-2);c=a-x;ex=a+' − '+BL+' = '+c;}
+   return numQ(eq(ex),x);});}},
+ {name:'Szorzótábla',sub:'2-es, 3-as, 4-es, 5-ös és 10-es',make:function(){return many(10,function(){
+   var a=pick([2,3,4,5,10]),b=rnd(1,10);var s=Math.random()<0.5?(a+' · '+b):(b+' · '+a);return numQ(eq(s+' = '+BL),a*b);});}},
+ {name:'Nagyobb, kisebb, egyenlő',sub:'<, > vagy =',make:function(){return many(10,function(){
+   var L,lv,rv;
+   if(Math.random()<0.5){lv=rnd(1,100);rv=Math.random()<0.2?lv:rnd(1,100);L=String(lv);}
+   else{var a=rnd(5,50),b=rnd(1,40);lv=a+b;rv=Math.random()<0.3?lv:lv+pick([-10,-2,-1,1,2,10]);L=a+' + '+b;}
+   var ans=lv<rv?'<':(lv>rv?'>':'=');
+   return {kind:'choice',big:true,prompt:eq(L+' '+BL+' '+rv),choices:['<','=','>'],answer:ans,answerText:ans,key:L+'|'+rv};});}},
+ {name:'Szöveges feladatok',sub:'Olvasd el és számolj!',make:function(){return many(8,function(){
+   var r=pick(WP)();return numQ('<div class="story">'+r[0]+'</div>',r[1],{speak:r[0],key:r[0]});});}},
+ {name:'Számold meg a pénzt!',sub:'Mennyi pénz van itt?',make:function(){return many(10,function(){
+   var c=randCoins(100);return numQ('<div class="q">Mennyi pénz van itt?</div>'+coinsHTML(c)+'<div class="eq">'+BL+' Ft</div>',sum(c),{key:c.join(',')});});}},
+ {name:'Vásárlás',sub:'Elég a pénz? Mennyi a visszajáró?',make:function(){return many(8,genShop);}},
+ {name:'Mértékegységek sorba',sub:'cm és m, dl és l, perc és óra',make:function(){return many(8,genMeasureOrder);}},
+ {name:'Mivel mérnéd?',sub:'Melyik mértékegység illik ide?',make:function(){return many(10,function(){
+   var m=pick(MEAS),grp=UGROUP[m[1]],others=[];
+   for(var u in UGROUP){if(UGROUP.hasOwnProperty(u)&&UGROUP[u]!==grp)others.push(u);}
+   return {kind:'choice',prompt:'<div class="q">Melyik mértékegységgel mérnéd '+m[0]+'?</div>',choices:shuffle([m[1]].concat(pickN(others,3))),answer:m[1],answerText:m[1],key:m[0]};});}}
+];
+
+/* ---------- PÉNZ ---------- */
+function randCoins(max){var n=rnd(2,5),out=[],s=0,g=0;while(out.length<n&&g<60){g++;var c=pick([5,10,10,20,20,50]);if(s+c<=max){out.push(c);s+=c;}}out.sort(function(a,b){return b-a;});return out;}
+function coinsHTML(list){var s='<div class="coins">';for(var i=0;i<list.length;i++){s+='<span class="coin c'+list[i]+'">'+list[i]+'<small>Ft</small></span>';}return s+'</div>';}
+var SHOP=[['ceruza','✏️'],['cukorka','🍬'],['alma','🍎'],['füzet','📓'],['lufi','🎈'],['nyalóka','🍭'],['banán','🍌'],['fagyi','🍦'],['labda','⚽'],['matrica','⭐']];
+function genShop(){
+  var t=rnd(1,3),it=pick(SHOP),txt,price;
+  if(t===1){price=5*rnd(1,19);var pay=(price<50&&Math.random()<0.5)?50:100;
+    txt=Az(it[0])+' '+it[0]+' ára '+price+' Ft. '+pay+' Ft-tal fizetsz. Mennyit kapsz vissza?';
+    return numQ('<div class="story">'+it[1]+' '+txt+'</div>',pay-price,{speak:txt,key:txt});}
+  if(t===2){var c=randCoins(100),have=sum(c);price=5*rnd(2,19);if(price===have)price+=5;
+    txt=Az(it[0])+' '+it[0]+' ára '+price+' Ft. Ennyi pénzed van. Meg tudod venni?';
+    return {kind:'choice',prompt:'<div class="story">'+it[1]+' '+txt+'</div>'+coinsHTML(c),speak:txt,choices:['Igen','Nem'],answer:have>=price?'Igen':'Nem',answerText:have>=price?'Igen':'Nem',
+      explain:'Van '+have+' Ft-od, '+(have>=price?'ez elég.':'ez nem elég.'),showExplain:true,key:txt+have};}
+  var it2;do{it2=pick(SHOP);}while(it2===it);var a=5*rnd(1,10),b=5*rnd(1,10);
+  txt=Az(it[0])+' '+it[0]+' ára '+a+' Ft, '+az(it2[0])+' '+it2[0]+' ára '+b+' Ft. Mennyibe kerül a kettő együtt?';
+  return numQ('<div class="story">'+it[1]+' '+it2[1]+' '+txt+'</div>',a+b,{speak:txt,key:txt});
+}
+
+/* ---------- MÉRTÉKEGYSÉGEK ---------- */
+var TUNITS=['másodperc','perc','óra','nap','hét','hónap','év'];
+function genMeasureOrder(){
+  var t=rnd(1,4),vals,lab,prompt='Rakd sorba a legkisebbtől a legnagyobbig!',i;
+  if(t===1){vals=[pick([100,200,300])].concat(pickN([20,40,50,70,80,90,120,150,180,250],3));lab=function(v){return v%100===0?(v/100)+' m':v+' cm';};}
+  else if(t===2){vals=[pick([10,20,30])].concat(pickN([2,3,5,8,12,15,25],3));lab=function(v){return v%10===0?(v/10)+' l':v+' dl';};}
+  else if(t===3){vals=[pick([60,120,180])].concat(pickN([5,15,20,30,45,90],3));lab=function(v){return v%60===0?(v/60)+' óra':v+' perc';};prompt='Rakd sorba a legrövidebbtől a leghosszabbig!';}
+  else{vals=pickN([0,1,2,3,4,5,6],4);lab=function(v){return TUNITS[v];};prompt='Rakd sorba a legrövidebbtől a leghosszabbig!';}
+  vals.sort(function(a,b){return a-b;});
+  var items=[];for(i=0;i<vals.length;i++)items.push(lab(vals[i]));
+  return orderQ(prompt,items);
+}
+var UGROUP={'centiméter':'h','méter':'h','liter':'v','deciliter':'v','kilogramm':'m','perc':'t','óra':'t','nap':'t','hét':'t'};
+var MEAS=[['a ceruza hosszát','centiméter'],['a szoba hosszát','méter'],['a fürdőkádban lévő vizet','liter'],['egy pohár tejet','deciliter'],
+ ['egy zsák krumpli tömegét','kilogramm'],['egy tanóra hosszát','perc'],['a focipálya hosszát','méter'],['a radír hosszát','centiméter'],
+ ['a nyári szünet hosszát','hét'],['egy kirándulás hosszát','óra'],['a vödörben lévő vizet','liter'],['a saját tömegedet','kilogramm'],
+ ['a fogmosás idejét','perc'],['a születésnapodig hátralévő időt','nap'],['egy bögre teát','deciliter'],['a füzeted szélességét','centiméter']];
+
+function orderQ(prompt,items){return {kind:'order',prompt:'<div class="q">'+prompt+'</div>',items:items,answerText:items.join(' → '),key:items.join('|')};}
+
+/* ---------- OLVASÁS ---------- */
+var STORIES=[
+ {t:'Panni és a cica',x:'Panni kapott egy kis cicát. A cica fehér, de a farka vége fekete. Panni Hópihének nevezte el. Hópihe szereti a tejet, és sokat alszik a kosarában.',
+  q:[['Mi a cica neve?','Hópihe','Cirmos','Panni'],['Milyen színű a cica farkának a vége?','fekete','fehér','szürke'],['Hol alszik a cica?','a kosarában','az ágyban','a kertben']]},
+ {t:'Kirándulás',x:'Szombaton Bence a nagypapájával az erdőbe ment. Láttak egy mókust, amint diót vitt fel a fára. Délben szendvicset ettek egy nagy kő mellett. Hazafelé elkezdett esni az eső.',
+  q:[['Kivel ment Bence az erdőbe?','a nagypapájával','az anyukájával','a tanító nénivel'],['Mit vitt a mókus?','diót','almát','gombát'],['Mikor kezdett esni az eső?','hazafelé','reggel','délben'],['Melyik napon volt a kirándulás?','szombaton','hétfőn','vasárnap']]},
+ {t:'A piros labda',x:'Dani labdája átgurult a kerítésen a szomszéd kertjébe. Dani becsöngetett Marika nénihez. Marika néni mosolyogva visszaadta a labdát, és adott Daninak egy almát is. Dani megköszönte.',
+  q:[['Hova gurult a labda?','a szomszéd kertjébe','az utcára','a tóba'],['Milyen színű volt a labda?','piros','kék','sárga'],['Mit kapott még Dani?','egy almát','egy cukrot','egy könyvet'],['Mit csinált Dani a végén?','megköszönte','elszaladt','sírt']]},
+ {t:'Az iskolában',x:'Hétfőn Lili osztálya rajzolt. Lili egy nagy szivárványt festett, alá pedig egy kis házat. A tanító néni kitette a rajzot a falra. Lili nagyon büszke volt.',
+  q:[['Mit festett Lili?','szivárványt és házat','autót és fát','napot és tengert'],['Hová került a rajz?','a falra','a táskába','a fiókba'],['Hogy érezte magát Lili?','büszke volt','szomorú volt','mérges volt']]},
+ {t:'Téli reggel',x:'Reggel Máté kinézett az ablakon. Minden fehér volt, mert éjszaka leesett a hó. Gyorsan felvette a sapkáját és a kesztyűjét. A húgával együtt hóembert építettek, az orra egy répa lett.',
+  q:[['Mit látott Máté az ablakból?','havat','esőt','napsütést'],['Kivel épített hóembert?','a húgával','a barátjával','az apukájával'],['Mi lett a hóember orra?','egy répa','egy alma','egy kő']]},
+ {t:'A boltban',x:'Anya bevásárlólistát írt: kenyér, tej, hat tojás és alma. Zoé vitte a kosarat. A pénztárnál Zoé rakta ki a dolgokat a szalagra. Otthon együtt palacsintát sütöttek.',
+  q:[['Hány tojás volt a listán?','hat','három','tíz'],['Ki vitte a kosarat?','Zoé','Anya','a pénztáros'],['Mit sütöttek otthon?','palacsintát','kenyeret','pizzát']]}
+];
+var lastStory=-1;
+var SYLL=['al-ma','ku-tya','ci-ca','ház','a-u-tó','is-ko-la','ce-ru-za','vi-rág','ma-dár','pa-ra-di-csom','hó','fa','kéz','lab-da','asz-tal','ta-ní-tó','ját-szó-tér','e-le-fánt','u-bor-ka','ka-ti-ca','pa-pa-gáj','cso-ko-lá-dé','hó-em-ber','kro-ko-dil','zsi-ráf','ke-nyér','szi-vár-vány','tej','könyv','ab-lak','sze-mü-veg','te-le-fon','hű-tő-szek-rény','bi-cik-li','fagy-lalt','pil-lan-gó','mo-zi','vo-nat','re-pü-lő-gép','ma-ci'];
+var FILL=[
+ ['A ___ ugat.','kutya','cica','hal'],
+ ['Télen esik a ___.','hó','fagyi','nap'],
+ ['A hal a ___ úszik.','vízben','fán','szekrényben'],
+ ['Reggel felkel a ___.','nap','hold','csillag'],
+ ['Ollóval ___ a papírt.','vágom','eszem','iszom'],
+ ['A tehén ___ ad.','tejet','tojást','mézet'],
+ ['A méhek ___ készítenek.','mézet','tejet','kenyeret'],
+ ['Esőben ___ viszünk magunkkal.','esernyőt','napszemüveget','szánkót'],
+ ['A tyúk ___ tojik.','tojást','almát','követ'],
+ ['Este, ha álmos vagyok, ___.','lefekszem aludni','ebédelek','iskolába megyek'],
+ ['Az iskolatáskámban van a ___.','tolltartó','hűtőszekrény','kerékpár'],
+ ['A fű színe ___.','zöld','lila','fekete'],
+ ['A ___ hosszú nyakú állat.','zsiráf','sün','egér'],
+ ['Fogat ___ mosunk.','fogkefével','kanállal','ceruzával']
+];
+var READ=[
+ {name:'Olvasd el és válaszolj!',sub:'Rövid történetek kérdésekkel',make:function(){
+   var i;do{i=rnd(0,STORIES.length-1);}while(i===lastStory&&STORIES.length>1);lastStory=i;
+   var s=STORIES[i],out=[];
+   for(var k=0;k<s.q.length;k++){var qq=s.q[k];
+     out.push({kind:'choice',passage:'<h3>'+s.t+'</h3><p>'+s.x+'</p>',speakPassage:s.t+'. '+s.x,prompt:'<div class="q">'+qq[0]+'</div>',choices:shuffle(qq.slice(1)),answer:qq[1],answerText:qq[1]});}
+   return out;}},
+ {name:'Szótagolás',sub:'Hány szótagú a szó?',make:function(){return many(10,function(){
+   var hy=pick(SYLL),w=hy.replace(/-/g,''),n=hy.split('-').length;
+   return {kind:'choice',big:true,prompt:'<div class="word">'+w+'</div><div class="q">Hány szótagú ez a szó?</div>',speak:w,choices:['1','2','3','4','5'],answer:String(n),answerText:String(n),explain:'Szótagolva: '+hy,showExplain:true,key:w};});}},
+ {name:'Melyik szó illik bele?',sub:'Egészítsd ki a mondatot!',make:function(){return many(10,function(){
+   var f=pick(FILL);return {kind:'choice',prompt:'<div class="sentence">'+f[0].replace('___',BL)+'</div>',choices:shuffle(f.slice(1)),answer:f[1],answerText:f[1],key:f[0]};});}},
+ {name:'j vagy ly?',sub:'Pl. go_ó, ha_ó',make:function(){return many(10,function(){
+   var s=pick(JLY),m=s.match(/^(.*)\((.+)\)(.*)$/),w=m[1]+m[2]+m[3];
+   return {kind:'choice',big:true,prompt:'<div class="word">'+m[1]+BL+m[3]+'</div><div class="q">j vagy ly?</div>',choices:['j','ly'],answer:m[2],answerText:w,key:s};});}},
+ {name:'Rövid vagy hosszú?',sub:'o vagy ó, u vagy ú, i vagy í…',make:function(){return many(10,function(){
+   var s=pick(VOW),m=s.match(/^(.*)\((.+)\)(.*)$/),w=m[1]+m[2]+m[3];
+   return {kind:'choice',big:true,prompt:'<div class="word">'+m[1]+BL+m[3]+'</div><div class="q">Melyik betű hiányzik?</div>',choices:VPAIR[m[2]],answer:m[2],answerText:w,key:s};});}},
+ {name:'ABC-sorrend: betűk',sub:'Rakd sorba a betűket!',make:function(){return many(8,function(){
+   var idx=pickN(ABCL,5);idx.sort(function(a,b){return ABC.indexOf(a)-ABC.indexOf(b);});
+   var items=[];for(var i=0;i<idx.length;i++)items.push(idx[i].charAt(0).toUpperCase()+idx[i].slice(1));
+   return orderQ('Rakd ABC-sorrendbe a betűket!',items);});}},
+ {name:'ABC-sorrend: szavak',sub:'Rakd sorba a szavakat!',make:function(){return many(8,function(){
+   var ws=shuffle(ABCWORDS),out=[],used={};
+   for(var i=0;i<ws.length&&out.length<4;i++){var b=baseIdx(firstLetter(ws[i]));if(!used[b]){used[b]=1;out.push(ws[i]);}}
+   out.sort(function(a,b){return baseIdx(firstLetter(a))-baseIdx(firstLetter(b));});
+   return orderQ('Rakd ABC-sorrendbe a szavakat!',out);});}}
+];
+
+/* ---------- HELYESÍRÁS, ABC ---------- */
+var JLY=['go(ly)ó','gó(ly)a','fo(ly)ó','kirá(ly)','(ly)uk','he(ly)','bago(ly)','harká(ly)','ká(ly)ha','pá(ly)a','só(ly)om','mi(ly)en','o(ly)an','tava(ly)','sú(ly)','fo(ly)osó',
+ 'ha(j)ó','fe(j)','to(j)ás','ma(j)om','va(j)','szá(j)','sa(j)t','(j)ég','(j)áték','ola(j)','le(j)tő','papagá(j)','fú(j)','(j)ó','ba(j)usz'];
+var VOW=['v(í)z','t(ű)z','k(ú)t','s(ó)','h(ó)','f(ű)','t(ó)','b(o)lt','cs(ó)nak','f(ü)zet','k(ö)nyv','k(ő)','h(ú)s','k(u)tya','fi(ú)','c(i)ca','ny(ú)l','f(ü)l',
+ 'r(ó)ka','g(o)mba','s(ü)n','b(ú)za','k(ö)rte','k(í)gyó','ny(í)l','p(i)ros','t(ü)kör','b(ő)rönd','b(o)gár','sz(ő)lő','l(ó)','k(ö)r','gy(ű)rű','k(u)kac','t(o)ll','t(ú)ró'];
+var VPAIR={'o':['o','ó'],'ó':['o','ó'],'ö':['ö','ő'],'ő':['ö','ő'],'u':['u','ú'],'ú':['u','ú'],'ü':['ü','ű'],'ű':['ü','ű'],'i':['i','í'],'í':['i','í']};
+var ABC=['a','á','b','c','cs','d','dz','dzs','e','é','f','g','gy','h','i','í','j','k','l','ly','m','n','ny','o','ó','ö','ő','p','q','r','s','sz','t','ty','u','ú','ü','ű','v','w','x','y','z','zs'];
+var ABCL=[];(function(){var skip={'q':1,'w':1,'x':1,'y':1,'dz':1,'dzs':1};for(var i=0;i<ABC.length;i++)if(!skip[ABC[i]])ABCL.push(ABC[i]);})();
+var ACC={'á':'a','é':'e','í':'i','ó':'o','ő':'ö','ú':'u','ű':'ü'};
+function firstLetter(w){var x=w.toLowerCase();if(x.indexOf('dzs')===0)return 'dzs';var two=x.substr(0,2);if(['cs','dz','gy','ly','ny','sz','ty','zs'].indexOf(two)>=0)return two;return x.charAt(0);}
+function baseIdx(l){return ABC.indexOf(ACC[l]||l);}
+var ABCWORDS=['alma','banán','cica','csiga','dinnye','egér','fa','gomba','gyertya','hajó','iskola','jég','kutya','labda','lyuk','maci','nap','nyúl','olló','őz','pók','répa',
+ 'sapka','szék','toll','tyúk','uborka','üveg','vonat','zebra','zsiráf','bicikli','dob','eper','felhő','gitár','hal','ing','kenyér','láb','macska','narancs','orr','pillangó',
+ 'róka','sün','szilva','tojás','ujj','virág','zokni','ablak','csoki','ember','fagyi','gyöngy','hold','játék','kakas','levél','mókus','nyár','ököl'];
+
+/* ---------- ÓRA ---------- */
+function candsQ(mins){return function(h){var c=[];for(var dh=-1;dh<=1;dh++){for(var i=0;i<mins.length;i++)c.push([wrapH(h+dh),mins[i]]);}return c;};}
+function candsFive(h,m){var c=[[wrapH(h+1),m],[wrapH(h-1),m]],d=[-10,-5,5,10];for(var i=0;i<d.length;i++)c.push([h,(m+d[i]+60)%60]);if(m>0)c.push([m/5,(h*5)%60]);return c;}
+function clockMode(mins,fmt,cands,prompt,exFn){return function(){return many(10,function(){
+  var h=rnd(1,12),m=pick(mins),label=fmt(h,m),opts=[label],cs=shuffle(cands(h,m));
+  for(var j=0;j<cs.length&&opts.length<4;j++){var l=fmt(cs[j][0],cs[j][1]);if(opts.indexOf(l)<0)opts.push(l);}
+  return {kind:'choice',clock:{h:h,m:m},prompt:'<div class="q">'+prompt+'</div>',choices:shuffle(opts),answer:label,
+    answerText:fmt===dig?label:label+' ('+dig(h,m)+')',explain:exFn?exFn(m):'',key:h+':'+m};});};}
+var FIVES=[0,5,10,15,20,25,30,35,40,45,50,55];
+var TIME=[
+ {name:'Egész és fél órák',sub:'Pl. 3 óra, fél 4',make:clockMode([0,30],huTime,candsQ([0,30]),'Hány óra van?',quarterEx)},
+ {name:'Negyed, fél, háromnegyed',sub:'Pl. negyed 5, háromnegyed 8',make:clockMode([0,15,30,45],huTime,candsQ([0,15,30,45]),'Hány óra van?',quarterEx)},
+ {name:'Állítsd be az órát!',sub:'Te mozgatod a mutatókat',make:function(){return many(8,function(){
+   var h=rnd(1,12),m=pick([0,15,30,45]),label=huTime(h,m);
+   return {kind:'clockset',prompt:'<div class="q">Állítsd be az órát:</div><div class="word">'+label+'</div>',answer:{h:h,m:m},answerText:label+' ('+dig(h,m)+')',key:label};});}},
+ {name:'Percre pontosan',sub:'Pl. 7:25 (ötpercenként)',make:clockMode(FIVES,dig,candsFive,'Hány óra van? (óra : perc)',null)},
+ {name:'A hét napjai sorba',sub:'Hétfőtől vasárnapig',make:function(){return many(8,function(){
+   return orderQ('Rakd sorba a napokat! (A hét hétfővel kezdődik.)',calSubset(DAYS,rnd(4,5)));});}},
+ {name:'A hónapok sorba',sub:'Januártól decemberig',make:function(){return many(8,function(){
+   return orderQ('Rakd sorba a hónapokat! (Az év januárral kezdődik.)',calSubset(MONTHS,rnd(4,6)));});}},
+ {name:'Naptár kérdések',sub:'Mi jön utána? Melyik évszak?',make:function(){return many(10,genCal);}}
+];
+
+/* ---------- NAPTÁR ---------- */
+var DAYS=['hétfő','kedd','szerda','csütörtök','péntek','szombat','vasárnap'];
+var MONTHS=['január','február','március','április','május','június','július','augusztus','szeptember','október','november','december'];
+function season(i){if(i===11||i<2)return 'tél';if(i<5)return 'tavasz';if(i<8)return 'nyár';return 'ősz';}
+function calSubset(list,n){
+  if(Math.random()<0.4){var st=rnd(0,list.length-n);return list.slice(st,st+n);}
+  var ix=[];for(var i=0;i<list.length;i++)ix.push(i);ix=pickN(ix,n).sort(function(a,b){return a-b;});
+  var out=[];for(var j=0;j<ix.length;j++)out.push(list[ix[j]]);return out;}
+function others(list,excl,n){var o=[];for(var i=0;i<list.length;i++)if(excl.indexOf(list[i])<0)o.push(list[i]);return pickN(o,n);}
+function calQ(prompt,choices,ans,big){return {kind:'choice',big:!!big,prompt:'<div class="q">'+prompt+'</div>',choices:shuffle(choices),answer:ans,answerText:ans,key:prompt};}
+function genCal(){
+  var t=rnd(1,6),i,ans;
+  if(t===1){i=rnd(0,6);ans=DAYS[(i+1)%7];return calQ('Melyik nap jön '+DAYS[i]+' után?',[ans].concat(others(DAYS,[ans,DAYS[i]],3)),ans);}
+  if(t===2){i=rnd(0,6);ans=DAYS[(i+6)%7];return calQ('Melyik nap van '+DAYS[i]+' előtt?',[ans].concat(others(DAYS,[ans,DAYS[i]],3)),ans);}
+  if(t===3){i=rnd(0,11);ans=MONTHS[(i+1)%12];return calQ('Melyik hónap jön '+MONTHS[i]+' után?',[ans].concat(others(MONTHS,[ans,MONTHS[i]],3)),ans);}
+  if(t===4){i=rnd(0,11);ans=String(i+1);var nums=[];for(var k=1;k<=12;k++)nums.push(String(k));
+    return calQ('Hányadik hónap '+az(MONTHS[i])+' '+MONTHS[i]+'?',[ans].concat(others(nums,[ans],3)),ans,true);}
+  if(t===5){i=rnd(0,11);ans=season(i);return calQ('Melyik évszakban van '+MONTHS[i]+'?',['tavasz','nyár','ősz','tél'],ans);}
+  var s=pick([['Hány nap van egy héten?','7',['5','7','10','12']],['Hány hónap van egy évben?','12',['7','10','12','30']],['Hány évszak van egy évben?','4',['2','4','7','12']]]);
+  return calQ(s[0],s[2],s[1],true);
+}
+
+/* ---------- LOGIKA ---------- */
+var EMO=['🍎','🍌','🍇','⭐','🌙','🐶','🐱','🐟','🌸','⚽','🚗','🎈'];
+var PATS=['AB','AAB','ABB','ABC','AABB','ABAC'];
+var KAKUKK=[
+ [['alma','körte','szilva','autó'],'Az autó nem gyümölcs.'],
+ [['kutya','macska','ló','asztal'],'Az asztal nem állat.'],
+ [['busz','vonat','repülő','cipő'],'A cipő nem jármű.'],
+ [['tavasz','nyár','ősz','hétfő'],'A hétfő nem évszak, hanem a hét egyik napja.'],
+ [['hétfő','kedd','szerda','január'],'A január egy hónap, nem a hét napja.'],
+ [['sapka','sál','kesztyű','kanál'],'A kanál nem ruhadarab.'],
+ [['répa','krumpli','hagyma','banán'],'A banán gyümölcs, a többi zöldség.'],
+ [['2','4','6','7'],'A 7 páratlan, a többi páros.'],
+ [['3','5','9','8'],'A 8 páros, a többi páratlan.'],
+ [['10','20','30','35'],'A 35 nem kerek tízes.'],
+ [['kör','négyzet','háromszög','piros'],'A piros szín, a többi forma.'],
+ [['dob','gitár','hegedű','kalapács'],'A kalapács szerszám, nem hangszer.'],
+ [['sas','galamb','veréb','ponty'],'A ponty hal, a többi madár.'],
+ [['ceruza','toll','kréta','párna'],'A párnával nem lehet írni.'],
+ [['piros','kék','sárga','kenyér'],'A kenyér nem szín.'],
+ [['tej','víz','szörp','szék'],'A széket nem lehet meginni.']
+];
+var LOGIC=[
+ {name:'Számsorozatok',sub:'Mi jön ezután?',make:function(){return many(10,function(){
+   var t=rnd(1,4),s=[],ans,ex,i,st,d;
+   if(t===1){d=pick([2,3,4,5,10]);st=rnd(0,100-5*d);for(i=0;i<5;i++)s.push(st+i*d);ans=st+5*d;ex='Minden lépésben +'+d+'.';}
+   else if(t===2){d=pick([2,3,4,5,10]);st=rnd(5*d,100);for(i=0;i<5;i++)s.push(st-i*d);ans=st-5*d;ex='Minden lépésben −'+d+'.';}
+   else if(t===3){var a=rnd(1,5),b;do{b=rnd(1,5);}while(b===a);var v=rnd(1,30);for(i=0;i<5;i++){s.push(v);v+=(i%2===0)?a:b;}ans=v;ex='Felváltva +'+a+' és +'+b+'.';}
+   else{var v2=pick([1,2,3]);for(i=0;i<5;i++){s.push(v2);v2*=2;}ans=v2;ex='Minden szám az előző duplája.';}
+   return numQ('<div class="q">Mi jön ezután?</div><div class="seq">'+s.join(', ')+', '+BL+'</div>',ans,{explain:ex,showExplain:true,key:s.join(',')});});}},
+ {name:'Mintázatok',sub:'Folytasd a sort!',make:function(){return many(10,function(){
+   var p=pick(PATS),em=shuffle(EMO),map={},used=[],i;
+   for(i=0;i<p.length;i++){var ch=p.charAt(i);if(!map[ch]){map[ch]=em[used.length];used.push(map[ch]);}}
+   var len=Math.max(6,p.length*2)+rnd(0,1),items=[];
+   for(i=0;i<len;i++)items.push(map[p.charAt(i%p.length)]);
+   var ans=map[p.charAt(len%p.length)],opts=used.slice(),k=used.length;
+   while(opts.length<3){opts.push(em[k]);k++;}
+   return {kind:'choice',big:true,prompt:'<div class="q">Mi jön ezután?</div><div class="pattern">'+items.join(' ')+' '+BL+'</div>',choices:shuffle(opts),answer:ans,answerText:ans,key:items.join('')};});}},
+ {name:'Kakukktojás',sub:'Melyik nem illik a többihez?',make:function(){
+   var list=shuffle(KAKUKK).slice(0,10),out=[];
+   for(var i=0;i<list.length;i++){var w=list[i][0];
+     out.push({kind:'choice',prompt:'<div class="q">Melyik a kakukktojás?</div>',choices:shuffle(w),answer:w[3],answerText:w[3],explain:list[i][1],showExplain:true});}
+   return out;}}
+];
+
+var AREAS=[
+ {id:'math',name:'Matek',icon:'🔢',color:'#f28c28',modes:MATH},
+ {id:'read',name:'Olvasás',icon:'📖',color:'#3a86ff',modes:READ},
+ {id:'time',name:'Idő',icon:'⏰',color:'#8338ec',modes:TIME},
+ {id:'logic',name:'Logika',icon:'💡',color:'#2a9d8f',modes:LOGIC},
+ {id:'focus',name:'Figyelem',icon:'🎯',color:'#ef476f',modes:[
+   {name:'Reakcióidő',sub:'Ha zöld lesz, érintsd meg gyorsan!',game:reactGame},
+   {name:'Zöldre igen, pirosra nem',sub:'Figyelj, ne kapkodj!',game:goNoGo},
+   {name:'Ismételd a sort!',sub:'Színes memóriajáték',game:simonGame},
+   {name:'Számkereső',sub:'Érintsd meg sorban 1-től 16-ig',game:schulteGame}
+ ]}
+];
+
+var PRAISE=['Szuper!','Ügyes!','Nagyon jó!','Kiváló!','Pompás!','Telitalálat!','Így kell ezt!'];
+var OOPS=['Majdnem!','Semmi baj!','Ez most nem jött össze.'];
+
+/* ---------- képernyők ---------- */
+function clear(){session++;app.innerHTML='';window.scrollTo(0,0);if(canSpeak){try{window.speechSynthesis.cancel();}catch(e){}}}
+function topBar(title,onBack){
+  var t=el('div','row top');
+  if(onBack){var b=el('button','back','‹ Vissza');tap(b,onBack);t.appendChild(b);}else{t.appendChild(el('div','spacer'));}
+  t.appendChild(el('h1',null,esc(title)));
+  t.appendChild(el('div','stars','⭐ <span class="sc">'+store.stars+'</span>'));
+  return t;
+}
+function updateStars(){var a=app.querySelectorAll('.sc');for(var i=0;i<a.length;i++)a[i].innerHTML=store.stars;}
+function statText(id){
+  if(id==='focus'){var b=store.best;if(b.react)return 'Legjobb reakció: '+b.react+' ms';if(b.simon)return 'Leghosszabb sor: '+b.simon;return 'Még nem játszottál vele';}
+  var s=store.stats[id];if(!s||!s.t)return 'Még nem játszottál vele';return s.c+' / '+s.t+' jó válasz';}
+
+function home(){
+  clear();
+  app.appendChild(topBar('Okoska',null));
+  app.appendChild(el('p','hello','Mit gyakorolunk ma?'));
+  var tiles=el('div','tiles');
+  for(var i=0;i<AREAS.length;i++){(function(a){
+    var t=el('div','tile'),b=el('button');
+    b.style.background=a.color;
+    b.innerHTML='<span class="ic">'+a.icon+'</span><span class="nm">'+a.name+'</span><span class="st">'+statText(a.id)+'</span>';
+    tap(b,function(){areaMenu(a);});t.appendChild(b);tiles.appendChild(t);})(AREAS[i]);}
+  app.appendChild(tiles);
+}
+
+function areaMenu(a){
+  clear();
+  app.appendChild(topBar(a.icon+' '+a.name,home));
+  for(var i=0;i<a.modes.length;i++){(function(m){
+    var b=el('button','mode','<b>'+m.name+'</b><span>'+m.sub+'</span>');
+    b.style.borderLeftColor=a.color;tap(b,function(){if(m.game)m.game(a,m);else play(a,m);});app.appendChild(b);})(a.modes[i]);}
+}
+
+function choicesUI(box,q,finish){
+  var wrap=el('div','choices'+(q.big?' big':'')),btns=[],locked=false;
+  for(var i=0;i<q.choices.length;i++){(function(c){
+    var b=el('button','choice',esc(c));btns.push({b:b,c:c});
+    tap(b,function(){
+      if(locked)return;locked=true;
+      var ok=(c===q.answer);b.className='choice '+(ok?'ok':'bad');
+      if(!ok){for(var j=0;j<btns.length;j++){if(btns[j].c===q.answer)btns[j].b.className='choice ok';}}
+      var bl=app.querySelector('.prompt .blank');
+      if(bl&&ok){bl.innerHTML=esc(c);bl.className='blank right';}
+      finish(ok);});
+    wrap.appendChild(b);})(q.choices[i]);}
+  box.appendChild(wrap);
+}
+
+function keypadUI(box,pr,q,finish,color){
+  var val='',locked=false,disp=pr.querySelector('.blank');
+  if(!disp){disp=el('div','display blank');box.appendChild(disp);}
+  function upd(){disp.innerHTML=val===''?'?':val;disp.className=(disp.className.indexOf('display')>=0?'display ':'')+'blank'+(val===''?'':' filled');}
+  upd();
+  var kp=el('div','keypad'),keys=['1','2','3','4','5','6','7','8','9','⌫','0','✓'];
+  for(var i=0;i<keys.length;i++){(function(k){
+    var b=el('button',null,k);
+    if(k==='✓'){b.style.background=color;b.style.color='#fff';}
+    tap(b,function(){
+      if(locked)return;
+      if(k==='⌫'){val=val.slice(0,-1);}
+      else if(k==='✓'){if(val==='')return;locked=true;var ok=parseInt(val,10)===q.answer;
+        disp.className=(disp.className.indexOf('display')>=0?'display ':'')+'blank '+(ok?'right':'wrong');finish(ok);return;}
+      else if(val.length<3){val=(val==='0')?k:val+k;}
+      upd();});
+    kp.appendChild(b);})(keys[i]);}
+  box.appendChild(kp);
+}
+
+function clockSetUI(box,q,finish,color){
+  var target=(q.answer.h%12)*60+q.answer.m,t=target===0?180:0,locked=false;
+  var cw=el('div','clockwrap');box.appendChild(cw);
+  function draw(mins){var h=Math.floor(mins/60);if(h===0)h=12;cw.innerHTML=clockSVG(h,mins%60);}
+  draw(t);
+  var ctrl=el('div','row ctrl');
+  function grp(label,step){
+    var g=el('div','row grp');g.appendChild(el('span',null,label));
+    var minus=el('button',null,'−'),plus=el('button',null,'+');
+    tap(minus,function(){if(locked)return;t=(t-step+720)%720;draw(t);});
+    tap(plus,function(){if(locked)return;t=(t+step)%720;draw(t);});
+    g.appendChild(minus);g.appendChild(plus);ctrl.appendChild(g);}
+  grp('Kismutató',60);grp('Nagymutató',15);
+  box.appendChild(ctrl);
+  var ok=el('button','btn','Kész ✓');ok.style.background=color;
+  tap(ok,function(){if(locked)return;locked=true;ok.style.display='none';var good=(t===target);if(!good)draw(target);finish(good);});
+  box.appendChild(ok);
+}
+
+function play(area,mode){
+  clear();
+  var my=session,qs=mode.make(),idx=0,good=0;
+  app.appendChild(topBar(mode.name,function(){areaMenu(area);}));
+  var prog=el('div','progress'),segs=[];
+  for(var i=0;i<qs.length;i++){var s=el('span','seg');segs.push(s);prog.appendChild(s);}
+  app.appendChild(prog);
+  var card=el('div','card');app.appendChild(card);
+
+  function next(){if(my!==session)return;idx++;if(idx>=qs.length)end();else show();}
+  function show(){
+    var q=qs[idx];card.innerHTML='';segs[idx].className='seg cur';window.scrollTo(0,0);
+    if(q.passage){card.appendChild(el('div','passage',q.passage));
+      if(canSpeak&&q.speakPassage){var sb=el('button','speak','🔊 Felolvasás');tap(sb,function(){speak(q.speakPassage);});card.appendChild(sb);}}
+    if(q.clock)card.appendChild(el('div','clockwrap',clockSVG(q.clock.h,q.clock.m)));
+    var pr=el('div','prompt',q.prompt);card.appendChild(pr);
+    if(canSpeak&&q.speak){var sp=el('button','speak','🔊 Meghallgatom');tap(sp,function(){speak(q.speak);});card.appendChild(sp);}
+    var ans=el('div');card.appendChild(ans);
+    var fb=el('div','feedback');card.appendChild(fb);
+    var done=false;
+    function finish(ok,note){
+      if(done)return;done=true;
+      segs[idx].className='seg '+(ok?'ok':'bad');
+      var ex=q.explain?'<div class="ex">'+esc(q.explain)+'</div>':'';
+      if(ok){good++;store.stars++;save();updateStars();
+        fb.className='feedback good';fb.innerHTML=pick(PRAISE)+' ⭐'+(q.showExplain?ex:'');
+        setTimeout(next,q.showExplain?1900:1100);}
+      else{fb.className='feedback bad';fb.innerHTML=pick(OOPS)+' '+(note||('A jó válasz: '+esc(q.answerText)))+ex;
+        var nb=el('button','btn','Tovább ›');nb.style.background=area.color;tap(nb,next);fb.appendChild(el('div')).appendChild(nb);}
+    }
+    if(q.kind==='num')keypadUI(ans,pr,q,finish,area.color);
+    else if(q.kind==='choice')choicesUI(ans,q,finish);
+    else if(q.kind==='clockset')clockSetUI(ans,q,finish,area.color);
+    else if(q.kind==='order')orderUI(ans,q,finish);
+  }
+  function end(){
+    var st=store.stats[area.id]||{c:0,t:0};st.c+=good;st.t+=qs.length;store.stats[area.id]=st;save();
+    var r=good/qs.length,msg=r>=0.9?'Fantasztikus!':r>=0.7?'Nagyon ügyes vagy!':r>=0.5?'Jó munka!':'Gyakorlás teszi a mestert!';
+    var stars='';for(var i=0;i<good;i++)stars+='⭐';
+    card.innerHTML='';var e=el('div','end');
+    e.appendChild(el('h2',null,msg));
+    e.appendChild(el('div','big',good+' / '+qs.length+' jó válasz'));
+    e.appendChild(el('div','rowstars',stars||'💪'));
+    var again=el('button','btn','Újra');again.style.background=area.color;tap(again,function(){play(area,mode);});
+    var other=el('button','btn ghost','Másik feladat');tap(other,function(){areaMenu(area);});
+    var hm=el('button','btn ghost','Főmenü');tap(hm,home);
+    e.appendChild(again);e.appendChild(other);e.appendChild(hm);
+    card.appendChild(e);
+  }
+  show();
+}
+
+/* ---------- sorba rendezés ---------- */
+function orderUI(box,q,finish){
+  var n=q.items.length,idx=[],i,sh;for(i=0;i<n;i++)idx.push(i);
+  do{sh=shuffle(idx);}while(n>1&&sh.join()===idx.join());
+  var slots=el('div','slots'),sl=[];
+  for(i=0;i<n;i++){var s=el('span','slot',String(i+1));sl.push(s);slots.appendChild(s);}
+  box.appendChild(slots);
+  var pool=el('div','choices order'),placed=0,miss=0;
+  for(i=0;i<n;i++){(function(k){
+    var b=el('button','choice',esc(q.items[k]));
+    tap(b,function(){
+      if(placed>=n||b.style.visibility==='hidden')return;
+      if(k===placed){sl[placed].innerHTML=esc(q.items[k]);sl[placed].className='slot full';b.style.visibility='hidden';placed++;
+        if(placed===n)finish(miss===0,'Kész a sor, de volt '+miss+' rossz próbálkozás.');}
+      else{miss++;b.className='choice bad';setTimeout(function(){b.className='choice';},450);}
+    });
+    pool.appendChild(b);})(sh[i]);}
+  box.appendChild(pool);
+}
+
+/* ---------- FIGYELEM: közös ---------- */
+function gameStart(area,mode,info){
+  clear();
+  app.appendChild(topBar(mode.name,function(){areaMenu(area);}));
+  if(info)app.appendChild(el('p','hello',info));
+  return session;
+}
+function gameEnd(area,mode,title,lines,stars){
+  store.stars+=stars;save();
+  clear();
+  app.appendChild(topBar(mode.name,function(){areaMenu(area);}));
+  var card=el('div','card'),e=el('div','end');
+  e.appendChild(el('h2',null,title));
+  for(var i=0;i<lines.length;i++)e.appendChild(el('div','big',lines[i]));
+  var st='';for(var j=0;j<Math.min(stars,15);j++)st+='⭐';
+  e.appendChild(el('div','rowstars',st||'💪'));
+  var again=el('button','btn','Újra');again.style.background=area.color;tap(again,function(){mode.game(area,mode);});
+  var other=el('button','btn ghost','Másik feladat');tap(other,function(){areaMenu(area);});
+  var hm=el('button','btn ghost','Főmenü');tap(hm,home);
+  e.appendChild(again);e.appendChild(other);e.appendChild(hm);
+  card.appendChild(e);app.appendChild(card);
+}
+
+/* Reakcióidő: 5 kör, véletlen várakozás, korai érintés = újrakezdés */
+function reactGame(area,mode){
+  var my=gameStart(area,mode,'5 kör. Ha a mező ZÖLD lesz, érintsd meg minél gyorsabban!');
+  var pad=el('div','pad'),chips=el('div','chips');app.appendChild(pad);app.appendChild(chips);
+  var ROUNDS=5,times=[],state='idle',t0=0,timer=null,early=0;
+  function set(st,html,col){state=st;pad.innerHTML=html;pad.style.background=col;}
+  set('idle','Érintsd meg<br>a kezdéshez!','#3a86ff');
+  press(pad,function(){
+    if(my!==session)return;
+    if(state==='idle'||state==='next'){
+      set('wait','Várj…','#e76f51');
+      timer=setTimeout(function(){if(my!==session)return;set('go','MOST!','#2e9e45');t0=now();},rnd(1500,4000));
+    }else if(state==='wait'){
+      clearTimeout(timer);early++;set('next','Túl korán! 🙈<br><small>Érintsd meg, és próbáld újra</small>','#f4a261');
+    }else if(state==='go'){
+      var ms=Math.round(now()-t0);times.push(ms);chips.innerHTML+='<span class="chip">'+ms+' ms</span>';
+      if(times.length>=ROUNDS){state='done';setTimeout(function(){if(my===session)finish();},900);set('done',ms+' ms','#8338ec');}
+      else set('next',ms+' ms<br><small>Érintsd meg a következőhöz</small>','#8338ec');
+    }
+  });
+  function finish(){
+    var best=Math.min.apply(null,times),avg=Math.round(sum(times)/times.length);
+    var rec=store.best.react;if(!rec||best<rec){store.best.react=best;}
+    var title=avg<350?'Villámgyors! ⚡':avg<450?'Nagyon gyors!':avg<600?'Ügyes!':'Jó munka!';
+    var lines=['Átlag: '+avg+' ms','Legjobb: '+best+' ms'+(!rec||best<rec?' – új rekord! 🏆':' (rekord: '+rec+' ms)')];
+    if(early)lines.push('Korai érintés: '+early);
+    gameEnd(area,mode,title,lines,ROUNDS);
+  }
+}
+
+/* Go/no-go: zöldre érints, pirosra ne */
+function goNoGo(area,mode){
+  var my=gameStart(area,mode,'Ha ZÖLD kört látsz, érintsd meg! Ha PIROSAT, ne nyúlj hozzá!');
+  var pad=el('div','pad'),stat=el('div','status');pad.style.background='#2d3550';
+  app.appendChild(pad);app.appendChild(stat);
+  var N=20,trials=[],i;for(i=0;i<N;i++)trials.push(i<14?'g':'r');trials=shuffle(trials);
+  var cur=-1,state='idle',t0=0,timer=null,correct=0,rts=[],wrongRed=0,missed=0;
+  pad.innerHTML='Érintsd meg<br>a kezdéshez!';
+  function nextTrial(){
+    if(my!==session)return;cur++;
+    if(cur>=N){done();return;}
+    state='gap';pad.innerHTML='';stat.innerHTML=(cur+1)+' / '+N;
+    timer=setTimeout(show,rnd(700,1500));
+  }
+  function show(){
+    if(my!==session)return;state='stim';
+    pad.innerHTML='<div class="dot" style="background:'+(trials[cur]==='g'?'#2ecc71':'#e63946')+'"></div>';
+    t0=now();timer=setTimeout(timeout,1100);
+  }
+  function timeout(){
+    if(my!==session)return;
+    if(trials[cur]==='r'){correct++;nextTrial();}
+    else{missed++;state='resp';pad.innerHTML='<div class="bigic">🐢</div>';timer=setTimeout(nextTrial,500);}
+  }
+  press(pad,function(){
+    if(my!==session)return;
+    if(state==='idle'){nextTrial();return;}
+    if(state!=='stim')return;
+    clearTimeout(timer);state='resp';
+    if(trials[cur]==='g'){correct++;rts.push(now()-t0);pad.innerHTML='<div class="bigic">✅</div>';}
+    else{wrongRed++;pad.innerHTML='<div class="bigic">❌</div>';}
+    timer=setTimeout(nextTrial,500);
+  });
+  function done(){
+    var r=correct/N,title=r>=0.95?'Fantasztikus!':r>=0.8?'Nagyon ügyes vagy!':r>=0.6?'Jó munka!':'Gyakorlás teszi a mestert!';
+    var lines=[correct+' / '+N+' helyes'];
+    if(rts.length)lines.push('Átlagos reakció: '+Math.round(sum(rts)/rts.length)+' ms');
+    lines.push('Piros megérintése: '+wrongRed+' · Lekésett zöld: '+missed);
+    gameEnd(area,mode,title,lines,Math.round(correct/2));
+  }
+}
+
+/* Simon: egyre hosszabb szín-sorozat */
+function simonGame(area,mode){
+  var my=gameStart(area,mode,null);
+  var st=el('div','status','Figyeld meg a sorrendet, aztán ismételd!');app.appendChild(st);
+  var wrap=el('div','simon'),cols=['#e63946','#2a9d8f','#f4a261','#3a86ff'],tones=[330,392,494,587],pads=[],i;
+  for(i=0;i<4;i++){(function(k){var b=el('button');b.style.background=cols[k];pads.push(b);press(b,function(){input(k);});wrap.appendChild(b);})(i);}
+  app.appendChild(wrap);
+  var holder=el('div');holder.style.textAlign='center';
+  var startBtn=el('button','btn','Indítás ▶');startBtn.style.background=area.color;holder.appendChild(startBtn);app.appendChild(holder);
+  var seq=[],pos=0,accept=false;
+  function light(k,d){pads[k].className='lit';beep(tones[k],d/1000);setTimeout(function(){pads[k].className='';},d);}
+  tap(startBtn,function(){beep(440,0.01);holder.style.display='none';seq=[rnd(0,3)];addAndPlay();});
+  function addAndPlay(){
+    if(my!==session)return;
+    seq.push(rnd(0,3));pos=0;accept=false;st.innerHTML='Figyeld! ('+seq.length+' szín)';
+    var j=0,d=Math.max(280,480-seq.length*20);
+    function step(){if(my!==session)return;if(j>=seq.length){accept=true;st.innerHTML='Most te jössz!';return;}light(seq[j],d);j++;setTimeout(step,d+250);}
+    setTimeout(step,700);
+  }
+  function input(k){
+    if(!accept||my!==session)return;
+    if(k===seq[pos]){light(k,200);pos++;
+      if(pos===seq.length){accept=false;st.innerHTML='Ügyes! 👍';setTimeout(addAndPlay,900);}}
+    else{accept=false;beep(150,0.4);pads[seq[pos]].className='lit';st.innerHTML='Hoppá! Ez lett volna a jó.';
+      setTimeout(function(){if(my!==session)return;
+        var score=seq.length-1,rec=store.best.simon||0;if(score>rec)store.best.simon=score;
+        gameEnd(area,mode,score>=6?'Szuper memória!':score>=4?'Ügyes vagy!':'Jó próbálkozás!',
+          ['Leghosszabb jó sor: '+score,score>rec?'Új rekord! 🏆':'Rekordod: '+rec],score);},1300);}
+  }
+}
+
+/* Számkereső (Schulte-tábla): 1–16 sorban */
+function schulteGame(area,mode){
+  var my=gameStart(area,mode,null);
+  var st=el('div','status','Érintsd meg sorban: 1, 2, 3 … 16');app.appendChild(st);
+  var grid=el('div','grid16'),nums=[],i,next=1,miss=0,t0=now();
+  for(i=1;i<=16;i++)nums.push(i);nums=shuffle(nums);
+  for(i=0;i<16;i++){(function(n){
+    var b=el('button',null,String(n));
+    press(b,function(){
+      if(my!==session||next>16)return;
+      if(n===next){b.className='done';next++;st.innerHTML=next<=16?'Következő: '+next:'Kész!';
+        if(next>16){var sec=(now()-t0)/1000,rec=store.best.schulte;if(!rec||sec<rec)store.best.schulte=sec;
+          setTimeout(function(){if(my!==session)return;
+            gameEnd(area,mode,miss===0?'Hibátlan! 🎉':'Kész!',['Idő: '+sec.toFixed(1).replace('.',',')+' mp','Rossz érintés: '+miss,
+              (!rec||sec<rec)?'Új rekord! 🏆':'Rekordod: '+rec.toFixed(1).replace('.',',')+' mp'],miss===0?5:3);},700);}}
+      else if(b.className!=='done'){miss++;b.className='bad';setTimeout(function(){if(b.className==='bad')b.className='';},350);}
+    });
+    grid.appendChild(b);})(nums[i]);}
+  app.appendChild(grid);
+}
+
+home();
+})();
+</script>
+</body>
+</html>
